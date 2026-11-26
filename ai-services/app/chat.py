@@ -5,16 +5,18 @@ import re
 from app import explain, fallback, intent_model, nlu, rag, service, store
 
 REFUSAL = ("Maaf, aku cuma bisa bantu soal estimasi cup jus Sejuzz: berapa cup dari sejumlah buah, "
-           "takaran per cup, atau susut buah. Coba tanya, misalnya: \"5 kg semangka jadi berapa cup large?\"")
+           "takaran per cup, susut buah, atau sebaliknya kebutuhan buah untuk target cup. Coba tanya, misalnya: "
+           "\"5 kg semangka jadi berapa cup large?\" atau \"butuh berapa kg mangga untuk 20 cup?\"")
 HELP = ("Cara pakai: pilih jenis buah, isi berat (kg) atau jumlah buah, pilih ukuran cup (small atau large), "
         "lalu lihat estimasi cup dan sisa buahnya. Kamu juga bisa langsung mengetik pertanyaan di sini, "
-        "contohnya \"5 kg semangka jadi berapa cup large?\". Takaran per cup bisa diubah oleh owner di halaman Pengaturan (setelah login).")
+        "contohnya \"5 kg semangka jadi berapa cup large?\" atau sebaliknya \"butuh berapa kg mangga untuk 20 cup?\". "
+        "Takaran per cup bisa diubah oleh owner di halaman Pengaturan (setelah login).")
 
 
 GREETINGS = {"halo", "hallo", "hai", "hi", "hello", "helo", "p", "pagi", "siang", "sore", "malam", "assalamualaikum",
              "selamat pagi", "selamat siang", "selamat sore", "selamat malam", "halo kak", "hai kak", "halo sejuzz"}
 GREETING_REPLY = ("Halo! Aku Asisten Sejuzz. Aku bisa bantu hitung estimasi cup jus dari sejumlah buah, cek takaran per cup, "
-                  "atau info susut buah. Coba tanya, misalnya: \"5 kg semangka jadi berapa cup large?\"")
+                  "info susut buah, atau kebutuhan buah untuk target cup. Coba tanya, misalnya: \"butuh berapa kg mangga untuk 20 cup?\"")
 
 
 def _is_greeting(message: str) -> bool:
@@ -34,8 +36,11 @@ def _norm_takaran(t) -> dict:
 
 def _resp(intent, status, reply, ext, ext_source, calc=None, missing=None, expl_source=None, model=None):
     return {"intent": intent, "status": status, "reply": reply, "calculation": calc,
-            "missing": missing or [], "extraction": {k: ext.get(k) for k in ("fruit", "amount", "unit", "cup_size")},
-            "extraction_source": ext_source, "explanation_source": expl_source, "model": model, "rag": None}
+            "missing": missing or [],
+            "extraction": {k: ext.get(k) for k in ("fruit", "amount", "unit", "cup_size")}
+            | ({"target_cup": ext["target_cup"]} if ext.get("target_cup") is not None else {}),
+            "extraction_source": ext_source, "explanation_source": expl_source, "model": model, "rag": None,
+            "kebutuhan": None}
 
 
 def _fruit_list() -> str:
@@ -54,6 +59,9 @@ def _ambang(intent: str) -> float:
 
 def _arahkan(message: str):
     """Tentukan intent dan entitas. Kembalikan (ext, sumber_ekstraksi, sumber_intent, confidence)."""
+    keb = nlu.extract_kebutuhan(message)  # arah terbalik (target cup -> kebutuhan buah): classifier belum mengenalnya
+    if keb:
+        return keb, "rules", "rules", None
     cls = intent_model.predict(message)
     if cls and cls["confidence"] >= _ambang(cls["intent"]):
         intent = cls["intent"]
@@ -101,6 +109,9 @@ def _jawab(ext: dict, src: str, tk: dict, message: str) -> dict:
 
     fruit, raw = ext["fruit"], store.get_fruit(ext["fruit"])
 
+    if intent == "hitung_kebutuhan":
+        return _jawab_kebutuhan(ext, src, tk, fruit)
+
     if intent == "cek_takaran":
         g = {**raw["gram_per_cup"], **tk.get(fruit, {})}
         if ext["cup_size"] and g.get(ext["cup_size"]) is not None:
@@ -135,3 +146,36 @@ def _jawab(ext: dict, src: str, tk: dict, message: str) -> dict:
         return _resp(intent, "need_more_info", err["message"], ext, src, missing=[])
     text, esrc, model = explain.explain_calc(calc, ext["amount"], ext["unit"])
     return _resp(intent, "answered", text, ext, src, calc=calc, expl_source=esrc, model=model)
+
+
+def _teks_kebutuhan(hasil: list) -> str:
+    n = fallback.fmt_num
+
+    def bagian(h):
+        r = h.get("rentang")
+        t = f"butuh sekitar {n(h['kebutuhan_kg'])} kg {h['fruit']} utuh (kira-kira {h['jumlah_buah']} buah)"
+        return t + (f", kisaran wajar {n(r['kg_min'])} sampai {n(r['kg_max'])} kg" if r else "")
+
+    h0, simulasi = hasil[0], any((h.get("rentang") or {}).get("jenis_data") == "simulasi" for h in hasil)
+    if len(hasil) == 1:
+        isi = f"Untuk {h0['target_cup']} cup {h0['cup_size']} {h0['fruit']} (takaran {n(h0['gram_per_cup'])} gram per cup), kamu {bagian(h0)}."
+    else:
+        per = "; ".join(f"{h['cup_size']} (takaran {n(h['gram_per_cup'])} gram) {bagian(h)}" for h in hasil)
+        isi = f"Untuk {h0['target_cup']} cup {h0['fruit']}: {per}."
+    aman = " Siapkan mendekati batas atas kisaran supaya aman." if any(h.get("rentang") for h in hasil) else ""
+    return isi + aman + " Ini hanya estimasi" + (" dari data simulasi" if simulasi else "") + ", hasil nyata bisa sedikit berbeda."
+
+
+def _jawab_kebutuhan(ext: dict, src: str, tk: dict, fruit: str) -> dict:
+    intent, target = "hitung_kebutuhan", ext.get("target_cup")
+    if not target:
+        return _resp(intent, "need_more_info", f"Berapa cup {fruit} yang mau dibuat?", ext, src, missing=["target_cup"])
+    hasil = []
+    for ukuran in ([ext["cup_size"]] if ext.get("cup_size") else ["small", "large"]):
+        res, err = service.run_kebutuhan(fruit, target, ukuran, tk.get(fruit, {}).get(ukuran))
+        if err:
+            return _resp(intent, "need_more_info", err["message"], ext, src, missing=[])
+        hasil.append(res)
+    r = _resp(intent, "answered", _teks_kebutuhan(hasil), ext, src)
+    r["kebutuhan"] = hasil
+    return r

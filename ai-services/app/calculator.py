@@ -9,7 +9,7 @@ Rumus (sumber kebenaran angka, TIDAK diserahkan ke LLM):
     sisa_buah_g   = berat_isi_g - jumlah_cup * gram_per_cup
 """
 from dataclasses import dataclass
-from decimal import Decimal, ROUND_FLOOR
+from decimal import Decimal, ROUND_CEILING, ROUND_FLOOR
 
 VALID_UNITS = ("kg", "buah")
 VALID_SIZES = ("small", "large")
@@ -81,4 +81,44 @@ def calculate(fruit: str, amount, unit: str, cup_size: str, spec: FruitSpec, gra
         "gram_per_cup": r(gpc),
         "jumlah_cup": int(cups),
         "sisa_buah_gram": r(sisa_g),
+    }
+
+MAKS_TARGET_CUP = 100000
+
+def kebutuhan(fruit: str, target_cup, cup_size: str, spec: FruitSpec, gram_per_cup=None) -> dict:
+    """Hitung mundur: berapa buah utuh yang dibutuhkan untuk target jumlah cup.
+
+        berat_isi_dibutuhkan = target_cup * gram_per_cup
+        berat_total          = berat_isi_dibutuhkan / (1 - susut_persen / 100)
+        kebutuhan_kg         = berat_total dibulatkan KE ATAS ke 0,1 kg  (hasil hitung maju dengan nilai ini selalu >= target)
+        jumlah_buah          = berat_total / berat_rata_rata_satu_buah, dibulatkan ke atas
+    """
+    if cup_size not in VALID_SIZES:
+        raise CalculationError("INVALID_CUP_SIZE", "Ukuran cup harus 'small' atau 'large'.")
+    if isinstance(target_cup, bool) or not isinstance(target_cup, (int, float, Decimal)):
+        raise CalculationError("INVALID_TARGET", "Target cup harus berupa angka.")
+    t = _d(target_cup)
+    if t <= 0 or t != t.to_integral_value() or t > MAKS_TARGET_CUP:
+        raise CalculationError("INVALID_TARGET", f"Target cup harus bilangan bulat dari 1 sampai {MAKS_TARGET_CUP}.")
+    gpc = _d(gram_per_cup) if gram_per_cup is not None else spec.gram_per_cup.get(cup_size)
+    if gpc is None or gpc <= 0:
+        raise CalculationError("TAKARAN_NOT_SET", f"Takaran cup {cup_size} untuk {fruit} belum diisi.")
+    if not (Decimal(0) <= spec.susut_persen < Decimal(100)):
+        raise CalculationError("INVALID_SUSUT", "Faktor susut harus 0 sampai kurang dari 100.")
+
+    isi_g = t * gpc
+    total_g = isi_g / (1 - spec.susut_persen / 100)
+    kg = (total_g / 100).to_integral_value(rounding=ROUND_CEILING) / 10
+    buah = (total_g / spec.berat_rata_rata_gram).to_integral_value(rounding=ROUND_CEILING)
+    r2 = lambda v: float(v.quantize(Decimal("0.01")))
+    return {
+        "fruit": fruit,
+        "cup_size": cup_size,
+        "target_cup": int(t),
+        "gram_per_cup": r2(gpc),
+        "berat_isi_dibutuhkan_gram": r2(isi_g),
+        "berat_total_gram": r2(total_g),
+        "kebutuhan_kg": float(kg),
+        "jumlah_buah": int(buah),
+        "berat_rata_rata_gram": r2(spec.berat_rata_rata_gram),
     }
