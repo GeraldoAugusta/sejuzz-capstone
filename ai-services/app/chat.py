@@ -10,7 +10,7 @@ REFUSAL = ("Maaf, aku cuma bisa bantu soal estimasi cup jus Sejuzz: berapa cup d
 HELP = ("Cara pakai: pilih jenis buah, isi berat (kg) atau jumlah buah, pilih ukuran cup (small atau large), "
         "lalu lihat estimasi cup dan sisa buahnya. Kamu juga bisa langsung mengetik pertanyaan di sini, "
         "contohnya \"5 kg semangka jadi berapa cup large?\" atau sebaliknya \"butuh berapa kg mangga untuk 20 cup?\". "
-        "Takaran per cup bisa diubah oleh owner di halaman Pengaturan (setelah login).")
+        "Takaran per cup bisa diubah oleh owner di halaman Takaran (setelah login).")
 
 
 GREETINGS = {"halo", "hallo", "hai", "hi", "hello", "helo", "p", "pagi", "siang", "sore", "malam", "assalamualaikum",
@@ -123,8 +123,12 @@ def _jawab(ext: dict, src: str, tk: dict, message: str) -> dict:
         return _resp(intent, "answered", reply + " Angka ini nilai awal yang bisa diubah owner.", ext, src)
 
     if intent == "info_susut_buah":
-        reply = (f"Susut {fruit} sekitar {n(raw['susut_persen'])}% (rentang data {n(raw['susut_persen_min'])}% sampai "
-                 f"{n(raw['susut_persen_max'])}%), dengan berat rata-rata satu buah sekitar {n(raw['berat_rata_rata_gram'])} gram.")
+        reply = f"Susut {fruit} sekitar {n(raw['susut_persen'])}%"
+        if raw.get("susut_persen_min") is not None and raw.get("susut_persen_max") is not None:
+            reply += f" (rentang data {n(raw['susut_persen_min'])}% sampai {n(raw['susut_persen_max'])}%)"
+        if raw.get("berat_rata_rata_gram") is not None:
+            reply += f", dengan berat rata-rata satu buah sekitar {n(raw['berat_rata_rata_gram'])} gram"
+        reply += "."
         return _resp(intent, "answered", reply, ext, src)
 
     # hitung_estimasi
@@ -153,7 +157,7 @@ def _teks_kebutuhan(hasil: list) -> str:
 
     def bagian(h):
         r = h.get("rentang")
-        t = f"butuh sekitar {n(h['kebutuhan_kg'])} kg {h['fruit']} utuh (kira-kira {h['jumlah_buah']} buah)"
+        t = f"butuh sekitar {n(h['kebutuhan_kg'])} kg {h['fruit']} utuh" + (f" (kira-kira {h['jumlah_buah']} buah)" if h.get("jumlah_buah") else "")
         return t + (f", kisaran wajar {n(r['kg_min'])} sampai {n(r['kg_max'])} kg" if r else "")
 
     h0, simulasi = hasil[0], any((h.get("rentang") or {}).get("jenis_data") == "simulasi" for h in hasil)

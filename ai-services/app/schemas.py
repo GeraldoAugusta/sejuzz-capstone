@@ -102,8 +102,8 @@ class FaqResponse(BaseModel):
 class RentangKebutuhan(BaseModel):
     kg_min: float
     kg_max: float
-    buah_min: int
-    buah_max: int
+    buah_min: Optional[int] = None
+    buah_max: Optional[int] = None
     persentil: str = Field(..., description="Dasar rentang, mis. P10-P90 dari sebaran yield per buah")
     jenis_data: str
 
@@ -125,7 +125,7 @@ class KebutuhanHasil(BaseModel):
     berat_isi_dibutuhkan_gram: float
     berat_total_gram: float
     kebutuhan_kg: float = Field(..., description="Berat buah utuh yang disarankan, dibulatkan ke atas ke 0,1 kg")
-    jumlah_buah: int
+    jumlah_buah: Optional[int] = Field(None, description="Kosong untuk buah tanpa berat rata-rata (mis. Mix Berry)")
     rentang: Optional[RentangKebutuhan] = None
 
 

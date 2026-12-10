@@ -33,6 +33,17 @@ for name, g in df.groupby("jenis_buah"):
         "gram_per_cup": gpc,
     }
 
+TAMBAHAN_CSV = ROOT / "data" / "buah_tambahan.csv"
+if TAMBAHAN_CSV.exists():  # buah tanpa data timbang (mis. Mix Berry): susut dari tim, berat rata-rata boleh kosong
+    for _, r in pd.read_csv(TAMBAHAN_CSV).iterrows():
+        key = r["jenis_buah"].strip().lower()
+        if key in fruits:
+            print(f"Dilewati (sudah ada di data timbang): {key}")
+            continue
+        rata = None if pd.isna(r["berat_rata_rata_gram"]) else float(r["berat_rata_rata_gram"])
+        fruits[key] = {"susut_persen": float(r["susut_persen"]), "berat_rata_rata_gram": rata, "jumlah_sampel": 0,
+                       "sumber": str(r["sumber"]), "gram_per_cup": takaran.get(key, {"small": None, "large": None})}
+
 OUT.write_text(json.dumps({
     "_catatan": "Dihasilkan dari data/data_buah_clean.csv oleh scripts/build_fruit_table.py. "
                 "susut_persen = (1 - rata-rata yield) x 100. gram_per_cup null = belum ada data komposisi menu.",

@@ -100,6 +100,16 @@
         "large": 250.0
       }
     },
+    "mix berry": {
+      "susut_persen": 5.01,
+      "berat_rata_rata_gram": null,
+      "jumlah_sampel": 0,
+      "sumber": "asumsi tim (rata-rata susut Stroberi, Blueberry, Blackberry); belum ada data timbang",
+      "gram_per_cup": {
+        "small": 200.0,
+        "large": 250.0
+      }
+    },
     "nanas": {
       "susut_persen": 49.03,
       "susut_persen_min": 36.78,

@@ -30,8 +30,9 @@ def test_takaran_belum_ada_ditolak_jelas(monkeypatch):
     assert r.status_code == 400 and r.json()["error"]["code"] == "TAKARAN_NOT_SET"
 
 
-def test_fruits_18_jenis():
-    assert len(c.get("/api/v1/fruits").json()["fruits"]) == 18
+def test_fruits_19_jenis():
+    daftar = c.get("/api/v1/fruits").json()["fruits"]
+    assert len(daftar) == 19 and "mix berry" in daftar
 
 
 def test_buah_tidak_ada():

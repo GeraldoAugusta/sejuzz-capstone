@@ -7,7 +7,10 @@ from app import explain, service, store
 def test_rentang_membungkus_estimasi(buah):
     for ukuran in ("small", "large"):
         calc, err = service.run_calculation(buah, 10, "kg", ukuran)
-        assert err is None and calc["rentang"] is not None
+        assert err is None
+        if calc["rentang"] is None:  # Mix Berry tidak punya data timbang
+            assert buah == "mix berry"
+            continue
         r = calc["rentang"]
         assert r["cup_min"] <= calc["jumlah_cup"] <= r["cup_max"]
         assert r["isi_gram_min"] <= calc["berat_isi_gram"] <= r["isi_gram_max"]

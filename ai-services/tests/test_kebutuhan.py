@@ -26,7 +26,12 @@ def test_konsisten_dengan_hitung_maju(buah):
 def test_rentang_membungkus_kebutuhan(buah):
     k, _ = service.run_kebutuhan(buah, 20, "small")
     r = k["rentang"]
-    assert r["kg_min"] <= k["kebutuhan_kg"] <= r["kg_max"] and r["buah_min"] <= k["jumlah_buah"] <= r["buah_max"]
+    if r is None:  # buah tanpa data timbang (Mix Berry) memang tidak punya rentang
+        assert buah == "mix berry"
+        return
+    assert r["kg_min"] <= k["kebutuhan_kg"] <= r["kg_max"]
+    if k["jumlah_buah"] is not None:
+        assert r["buah_min"] <= k["jumlah_buah"] <= r["buah_max"]
 
 
 def test_takaran_dari_backend_mengubah_kebutuhan():

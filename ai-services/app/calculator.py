@@ -38,8 +38,7 @@ def _d(x) -> Decimal:
 def build_spec(raw: dict) -> FruitSpec:
     return FruitSpec(
         susut_persen=_d(raw["susut_persen"]),
-        berat_rata_rata_gram=_d(raw["berat_rata_rata_gram"]),
-        # takaran bernilai None = belum ada data komposisi menu
+berat_rata_rata_gram=_d(raw["berat_rata_rata_gram"]) if raw.get("berat_rata_rata_gram") is not None else None,        # takaran bernilai None = belum ada data komposisi menu
         gram_per_cup={k: (_d(v) if v is not None else None) for k, v in raw["gram_per_cup"].items()},
     )
 
@@ -50,6 +49,8 @@ def calculate(fruit: str, amount, unit: str, cup_size: str, spec: FruitSpec, gra
         raise CalculationError("INVALID_UNIT", "Satuan harus 'kg' atau 'buah'.")
     if cup_size not in VALID_SIZES:
         raise CalculationError("INVALID_CUP_SIZE", "Ukuran cup harus 'small' atau 'large'.")
+    if unit == "buah" and spec.berat_rata_rata_gram is None:
+        raise CalculationError("UNIT_NOT_SUPPORTED", f"{fruit} hanya bisa dihitung dalam kg karena belum punya berat rata-rata per buah.")
     if isinstance(amount, bool) or not isinstance(amount, (int, float, Decimal)):
         raise CalculationError("INVALID_AMOUNT", "Berat atau jumlah harus berupa angka.")
     if _d(amount) <= 0:
@@ -109,7 +110,8 @@ def kebutuhan(fruit: str, target_cup, cup_size: str, spec: FruitSpec, gram_per_c
     isi_g = t * gpc
     total_g = isi_g / (1 - spec.susut_persen / 100)
     kg = (total_g / 100).to_integral_value(rounding=ROUND_CEILING) / 10
-    buah = (total_g / spec.berat_rata_rata_gram).to_integral_value(rounding=ROUND_CEILING)
+    rata = spec.berat_rata_rata_gram
+    buah = None if rata is None else (total_g / rata).to_integral_value(rounding=ROUND_CEILING)
     r2 = lambda v: float(v.quantize(Decimal("0.01")))
     return {
         "fruit": fruit,
@@ -119,6 +121,6 @@ def kebutuhan(fruit: str, target_cup, cup_size: str, spec: FruitSpec, gram_per_c
         "berat_isi_dibutuhkan_gram": r2(isi_g),
         "berat_total_gram": r2(total_g),
         "kebutuhan_kg": float(kg),
-        "jumlah_buah": int(buah),
-        "berat_rata_rata_gram": r2(spec.berat_rata_rata_gram),
+        "jumlah_buah": None if buah is None else int(buah),
+        "berat_rata_rata_gram": None if rata is None else r2(rata),
     }
