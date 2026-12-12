@@ -132,7 +132,7 @@ Asisten dapat diakses lewat bot Telegram (`app/kanal/`, `docs/KANAL_TELEGRAM.md`
 
 ## Deploy
 
-- URL: sejuzz-capstone-production-362bebe7.up.railway.app (Railway: Reset setiap 1 Bulan).
+- URL: [sejuzz-capstone-production-362bebe7.up.railway.app](https://sejuzz-capstone-production.up.railway.app/) (Railway: Reset setiap 1 Bulan).
 - Variabel lingkungan : `LLM_API_KEY`, `LLM_MODEL`, `LLM_FALLBACK_MODELS`, `SERVICE_API_KEY`, `RAG_AMBANG`, `ALLOWED_ORIGINS`.
 - Container berkapasitas kecil, sehingga model intent dan sentimen dihitung dalam Python murni (tanpa scikit-learn).
 
