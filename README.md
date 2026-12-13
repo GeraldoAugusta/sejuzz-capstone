@@ -331,7 +331,7 @@ Setelah tahap pengembangan Capstone Project, terdapat beberapa rencana lanjutan 
 
 Repositori utama proyek:
 
-[GitHub — capstone-a26cs002](https://github.com/GeraldoAugusta/capstone-a26cs002)
+[GitHub - capstone-a26cs002](https://github.com/GeraldoAugusta/capstone-a26cs002)
 
 Repositori ini mengintegrasikan empat komponen utama Sejuzz Web dalam satu struktur monorepo untuk memudahkan kolaborasi, pengelolaan source code, dokumentasi, dan pengembangan sistem secara berkelanjutan.
 
