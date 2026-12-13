@@ -1,0 +1,41 @@
+# Environment variables dan secrets
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Node.js
+node_modules/
+dist/
+dist-ssr/
+
+# Streamlit secrets
+.streamlit/secrets.toml
+**/.streamlit/secrets.toml
+
+# macOS
+.DS_Store
+**/.DS_Store
+
+# IDE
+.vscode/
+.idea/
+
+# Logs
+*.log
+
+# File pribadi dan backup yang tidak digunakan
+/Backup File Folder ML.zip
+/ai-services.zip
+/DEPLOY_RENDER.md
+/analisis_sentimen_sejuzz.ipynb
+/data_buah_gabungan.csv
+/dataset_per_buah/
+/dataset_per_buah.zip
+/files (1) (1)/

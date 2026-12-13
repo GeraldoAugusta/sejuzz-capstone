@@ -1,0 +1,48 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+   body {
+    @apply text-tinta-900 antialiased;
+    /* tekstur kayu gelap sebagai latar halaman — senada dengan meja kayu di foto hero */
+    background: #623923 url('/kayu-gelap.jpg') center / cover;
+  }
+
+  h1,
+  h2 {
+    @apply font-display font-semibold tracking-tight;
+  }
+
+  @media (min-width: 1024px) {
+    body {
+      background-attachment: fixed; /* di laptop, tekstur diam saat halaman di-scroll */
+    }
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full font-bold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed;
+  }
+
+  .btn-primary {
+    @apply bg-brand-500 text-white shadow-md shadow-brand-500/25 hover:bg-brand-600 disabled:opacity-60;
+  }
+
+  .btn-secondary {
+    @apply border-2 border-brand-500 bg-white text-brand-500 hover:bg-brand-100;
+  }
+
+  .input {
+    @apply w-full rounded-xl border border-garis bg-white px-4 py-3 font-medium outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 disabled:bg-krem disabled:text-tinta-700/50;
+  }
+
+    .kartu {
+    @apply rounded-3xl bg-[#fffaf2] p-5 shadow-lembut sm:p-6;
+  }
+
+  .label {
+    @apply mb-1.5 block text-sm font-bold;
+  }
+}
