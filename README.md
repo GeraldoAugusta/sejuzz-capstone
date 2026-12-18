@@ -190,7 +190,22 @@ Berikut teknologi utama yang digunakan dalam pengembangan Sejuzz Web.
 | Backend dan AI Deployment      | Railway                          |
 | Data Science Deployment        | Streamlit Community Cloud        |
 
-## 6. Deployment dan Akses Aplikasi
+## 6. Model AI
+
+Model yang digunakan dalam pengembangan Sejuzz Web disimpan secara terpisah melalui Google Drive.
+
+Model yang disertakan meliputi:
+
+| Nama File               | Keterangan                 |
+| ----------------------- | -------------------------- |
+| `model_sentimen.joblib` | Model klasifikasi sentimen |
+| `model_intent.joblib`   | Model klasifikasi intent   |
+
+**Google Drive:** [Link Folder Model AI](https://drive.google.com/drive/folders/1uDLm3D2e_J_S1MOowQnu5v57YQ5YrHJg?usp=sharing)
+
+Akses file telah diberikan kepada akun `capstone@student.devacademy.id` dengan izin Viewer.
+
+## 7. Deployment dan Akses Aplikasi
 
 Setiap komponen Sejuzz Web dideploy sesuai kebutuhan dan karakteristik layanannya masing-masing.
 
@@ -204,7 +219,7 @@ Setiap komponen Sejuzz Web dideploy sesuai kebutuhan dan karakteristik layananny
 
 **Catatan:** Meskipun seluruh source code telah digabungkan dalam satu repositori, proses deployment tetap dikelola secara terpisah. Perubahan pada repositori utama tidak secara otomatis memperbarui seluruh layanan yang sudah berjalan. Pembaruan mengikuti konfigurasi deployment masing-masing komponen.
 
-## 7. Pengujian dan Evaluasi
+## 8. Pengujian dan Evaluasi
 
 Pengujian dilakukan pada masing-masing komponen untuk memastikan fitur dan layanan yang dikembangkan dapat berjalan sesuai fungsinya.
 
@@ -223,7 +238,7 @@ Pada AI Services, evaluasi juga dilakukan terhadap relevansi jawaban dan kemampu
 
 Dokumentasi lebih lengkap mengenai skenario dan hasil pengujian dapat ditemukan pada dokumentasi masing-masing komponen.
 
-## 8. Sumber Data dan Batasan Pengembangan
+## 9. Sumber Data dan Batasan Pengembangan
 
 Data menjadi bagian penting dalam pengembangan sistem, khususnya untuk perhitungan hasil produksi dan pemodelan Data Science.
 
@@ -242,7 +257,7 @@ Beberapa batasan pengembangan saat ini meliputi:
 
 Dengan demikian, hasil perhitungan dan analisis perlu dipahami sebagai estimasi berdasarkan data serta parameter yang tersedia pada tahap pengembangan.
 
-## 9. Instalasi dan Pengembangan Lokal
+## 10. Instalasi dan Pengembangan Lokal
 
 Repositori utama dapat di-clone menggunakan perintah berikut:
 
@@ -253,7 +268,7 @@ cd capstone-a26cs002
 
 Setiap komponen memiliki dependensi dan konfigurasi environment masing-masing.
 
-### 9.1. Frontend
+### 10.1. Frontend
 
 ```bash
 cd frontend
@@ -263,7 +278,7 @@ npm run dev
 
 Pastikan konfigurasi alamat backend telah disesuaikan dengan environment yang digunakan.
 
-### 9.2. Backend
+### 10.2. Backend
 
 ```bash
 cd backend
@@ -272,7 +287,7 @@ npm install
 
 Siapkan environment variable yang dibutuhkan, termasuk konfigurasi koneksi database PostgreSQL. Jalankan migrasi database dan perintah pengembangan sesuai dokumentasi backend.
 
-### 9.3. AI Services
+### 10.3. AI Services
 
 ```bash
 cd ai-services
@@ -287,7 +302,7 @@ pip install -r requirements.txt
 
 Siapkan konfigurasi environment untuk layanan AI, termasuk API key dan konfigurasi pendukung lainnya. Jalankan aplikasi sesuai petunjuk pada dokumentasi AI Services.
 
-### 9.4. Data Science
+### 10.4. Data Science
 
 ```bash
 cd data-science
@@ -299,7 +314,7 @@ Pastikan dataset dan dependensi yang dibutuhkan tersedia sebelum menjalankan das
 
 **Catatan:** File environment yang berisi kredensial atau API key tidak disertakan dalam repositori. Pengguna perlu menyiapkan konfigurasi lokal masing-masing sesuai kebutuhan setiap komponen.
 
-## 10. Rencana Pengembangan Selanjutnya
+## 11. Rencana Pengembangan Selanjutnya
 
 Setelah tahap pengembangan Capstone Project, terdapat beberapa rencana lanjutan untuk meningkatkan kesesuaian sistem dengan kebutuhan operasional UMKM Sejuzz.
 
@@ -327,7 +342,7 @@ Setelah tahap pengembangan Capstone Project, terdapat beberapa rencana lanjutan 
 
    Menyiapkan keberlanjutan layanan, termasuk kemungkinan pengembangan layanan berbayar untuk mendukung operasional dan pemeliharaan sistem, serta mempersiapkan serah terima aplikasi kepada pihak UMKM Sejuzz.
 
-## 11. Repository
+## 12. Repository
 
 Repositori utama proyek:
 
