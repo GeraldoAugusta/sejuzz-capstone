@@ -31,6 +31,21 @@ Dokumentasi interaktif: `/docs` (Swagger). Kontrak lengkap: `docs/KONTRAK_API.md
 
 Google Gemini lewat REST API. Prompt terstruktur (instruksi sistem, contoh few-shot, data JSON) ada di `app/prompts.py`, `app/nlu.py`, dan `app/rag.py`. Keluaran LLM divalidasi ulang oleh kode, dan penjelasan yang tidak memuat jumlah cup hasil rumus dibuang.
 
+## Model AI
+
+Beberapa model yang digunakan dalam pengembangan Sejuzz Web disimpan secara terpisah melalui Google Drive untuk keperluan dokumentasi dan pengumpulan capstone project.
+
+Model yang disertakan meliputi:
+
+| Nama File               | Keterangan                 |
+| ----------------------- | -------------------------- |
+| `model_sentimen.joblib` | Model klasifikasi sentimen |
+| `model_intent.joblib`   | Model klasifikasi intent   |
+
+**Google Drive:** [Link Folder Model AI](https://drive.google.com/drive/folders/1uDLm3D2e_J_S1MOowQnu5v57YQ5YrHJg?usp=sharing)
+
+Akses file telah diberikan kepada akun `capstone@student.devacademy.id` dengan izin Viewer sehingga dapat melihat dan mengunduh model.
+
 ## Model 1: regresi yield (folder `ml/`)
 
 Memperkirakan berat bagian layak dari jenis buah dan berat utuh. Data: `data/data_buah_clean.csv` (tim DS, **data simulasi**, 18 buah x 100 sampel). Seimbang, tidak perlu penanganan. Pembagian 80/20 per buah, validasi silang 5 lipatan, tuning random forest dengan grid search, data uji dipakai sekali di akhir.
