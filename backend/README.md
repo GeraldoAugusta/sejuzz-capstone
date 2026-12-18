@@ -4,7 +4,7 @@ Backend API untuk aplikasi **Sejuzz** (Sistem Estimasi Hasil Produksi Jus Berdas
 
 ## 🌐 Link Aplikasi (Production)
 
-- **Base URL API:** `https://sejuzz-capstone.onrender.com/api/v1/fruits`
+- **Base URL API:** `https://sejuzz-capstone.onrender.com/api/v1`
 - **Frontend (Aplikasi Web):** [https://sejuzz-frontend.vercel.app](https://sejuzz-frontend.vercel.app)
 
 ---
@@ -35,7 +35,7 @@ Backend API untuk aplikasi **Sejuzz** (Sistem Estimasi Hasil Produksi Jus Berdas
 - **Authentication:** JWT (JSON Web Token) & Bcrypt
 - **Validation:** Joi
 - **HTTP Client:** Axios (untuk komunikasi ke layanan AI)
-- **Deployment:** Railway
+- **Deployment:** Render
 
 ### C. Pemenuhan Checklist Asah 2026 (Main Quest)
 
@@ -62,7 +62,7 @@ Backend API untuk aplikasi **Sejuzz** (Sistem Estimasi Hasil Produksi Jus Berdas
 | Antarmuka responsif                |   ✅   | Dilakukan oleh tim Frontend.                                                                                                       |
 | Git & GitHub                       |   ✅   | Repository: `revifbrnti/Sejuzz-Capstone`                                                                                           |
 | Kontrak API disepakati             |   ✅   | File `API_CONTRACT.md` disepakati dengan Tim AI & DS.                                                                              |
-| Deploy ke layanan gratis           |   ✅   | Neon (DB), Railway (Backend), Vercel (Frontend).                                                                                   |
+| Deploy ke layanan gratis           |   ✅   | Neon (DB), Render (Backend), Vercel (Frontend).                                                                                   |
 
 ---
 
